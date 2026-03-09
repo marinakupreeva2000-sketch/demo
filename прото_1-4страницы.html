@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет рекрутера</title>
+  <!-- Tailwind + плагины -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Material Symbols & Inter font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#135bec',
+            'primary-dark': '#0d42b0',
+            'primary-light': '#ebf1fe',
+            'background-light': '#f6f6f8',
+            'background-dark': '#101622',
+            'surface-light': '#ffffff',
+            'surface-dark': '#1a2230',
+            'text-main': '#0d121b',
+            'text-secondary': '#4c669a',
+            // Добавлено из четвёртого экрана
+            secondary: '#4c669a',
+            accent: '#e73908',
+            success: '#10b981',
+          },
+          fontFamily: {
+            display: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '0.25rem',
+            lg: '0.5rem',
+            xl: '0.75rem',
+            '2xl': '1rem',
+            '3xl': '1.5rem',
+            full: '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* скрытие скроллбара для некоторых элементов */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { min-height: 100dvh; }
+    /* страницы переключаются */
+    .page { display: none; }
+    .page.active { display: block; }
+    /* активный пункт меню */
+    .menu-item.active { background-color: rgba(19, 91, 236, 0.1); color: #135bec; }
+    .dark .menu-item.active { background-color: rgba(19, 91, 236, 0.2); color: #60a5fa; }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased flex h-screen overflow-hidden">
+  <!-- Левое меню (сайдбар) -->
+  <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0">
+    <!-- Логотип и название -->
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary text-2xl">work</span>
+        <span class="font-bold text-lg tracking-tight">Рекрутер Pro</span>
+      </div>
+    </div>
+    <!-- Профиль рекрутера (кратко) -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+          <span>А</span>
+        </div>
+        <div>
+          <p class="text-sm font-semibold">Анна Соколова</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Старший рекрутер</p>
+        </div>
+      </div>
+    </div>
+    <!-- Навигационные пункты (без дубликата) -->
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <button id="menu-dashboard" class="menu-item active w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm font-medium">Главная</span>
+      </button>
+      <button id="menu-simulation" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span class="text-sm font-medium">AI-симулятор</span>
+      </button>
+      <button id="menu-profile" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">person</span>
+        <span class="text-sm font-medium">Профиль кандидата</span>
+      </button>
+      <!-- Единственный пункт Аналитика -->
+      <button id="menu-analytics" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span class="text-sm font-medium">Аналитика</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">work</span>
+        <span class="text-sm font-medium">Вакансии</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-sm font-medium">Настройки</span>
+      </button>
+    </nav>
+    <!-- Нижняя часть: уведомления, помощь -->
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <span class="material-symbols-outlined text-lg">notifications</span>
+        <span class="flex-1">Уведомления</span>
+        <span class="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Основной контент (справа) -->
+  <main class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark">
+    <!-- Верхняя панель с поиском и действиями -->
+    <div class="sticky top-0 z-10 bg-white/80 dark:bg-slate-900/80 px-6 py-3 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-4 w-full max-w-md">
+        <span class="material-symbols-outlined text-slate-400">search</span>
+        <input type="text" placeholder="Поиск кандидатов, вакансий..." class="w-full bg-transparent border-0 focus:outline-none text-sm placeholder-slate-400" />
+      </div>
+      <div class="flex items-center gap-4">
+        <button class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 relative">
+          <span class="material-symbols-outlined">chat</span>
+        </button>
+        <button class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 relative">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">А</div>
+      </div>
+    </div>
+
+    <!-- Контейнер для переключаемых страниц (все четыре внутри) -->
+    <div class="p-6">
+      <!-- Страница 1: ДАШБОРД -->
+      <div id="page-dashboard" class="page active">
+        <!-- Приветствие -->
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold">С возвращением, Анна!</h2>
+          <p class="text-slate-500 dark:text-slate-400">Вот что происходит с вашими подборами сегодня.</p>
+        </div>
+        <!-- Метрики (из первого файла) -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center gap-2">
+              <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-primary dark:bg-blue-900/20">
+                <span class="material-symbols-outlined text-lg">schedule</span>
+              </div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Время найма</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold tracking-tight">14 дней</p>
+              <div class="mt-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-emerald-600">trending_down</span>
+                <p class="text-xs font-bold text-emerald-600">-10%</p>
+                <span class="text-[10px] text-slate-400">к пр. мес</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center gap-2">
+              <div class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-primary dark:bg-blue-900/20">
+                <span class="material-symbols-outlined text-lg">verified</span>
+              </div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Качество найма</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold tracking-tight">92/100</p>
+              <div class="mt-1 flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm text-emerald-600">trending_up</span>
+                <p class="text-xs font-bold text-emerald-600">+5%</p>
+                <span class="text-[10px] text-slate-400">к пр. мес</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-2 flex flex-row items-center justify-between gap-3 rounded-xl border border-slate-200 bg-primary p-4 shadow-md dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                <span class="material-symbols-outlined">attach_money</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-blue-100">Стоимость найма</p>
+                <p class="text-xl font-bold tracking-tight text-white">$1,200 <span class="text-sm font-normal opacity-80">ср.</span></p>
+              </div>
+            </div>
+            <div class="rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">-2% сохр.</div>
+          </div>
+        </div>
+
+        <!-- Воронка талантов -->
+        <div class="mb-8">
+          <h3 class="text-base font-semibold mb-4">Воронка талантов</h3>
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+              <div class="relative p-4">
+                <div class="mb-2 flex justify-between text-sm">
+                  <span class="font-medium text-slate-700 dark:text-slate-200">Привлечено</span>
+                  <span class="font-bold text-slate-900 dark:text-white">1,240</span>
+                </div>
+                <div class="relative h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800"><div class="absolute left-0 top-0 h-full rounded-full bg-primary" style="width: 100%"></div></div>
+              </div>
+              <div class="relative p-4">
+                <div class="mb-2 flex justify-between text-sm"><span class="font-medium text-slate-700 dark:text-slate-200">Отобрано</span><span class="font-bold text-slate-900 dark:text-white">856</span></div>
+                <div class="relative h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800"><div class="absolute left-0 top-0 h-full rounded-full bg-primary/80" style="width: 69%"></div></div>
+              </div>
+              <div class="relative p-4">
+                <div class="mb-2 flex justify-between text-sm"><span class="font-medium text-slate-700 dark:text-slate-200">Интервью</span><span class="font-bold text-slate-900 dark:text-white">320</span></div>
+                <div class="relative h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800"><div class="absolute left-0 top-0 h-full rounded-full bg-primary/60" style="width: 25%"></div></div>
+              </div>
+              <div class="relative p-4">
+                <div class="mb-2 flex justify-between text-sm"><span class="font-medium text-slate-700 dark:text-slate-200">Офферы</span><span class="font-bold text-slate-900 dark:text-white">42</span></div>
+                <div class="relative h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800"><div class="absolute left-0 top-0 h-full rounded-full bg-emerald-500" style="width: 13%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Лучшие совпадения (первые две карточки) -->
+        <h3 class="text-base font-semibold mb-4">Лучшие совпадения</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-primary/50 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-start gap-4">
+              <img class="h-12 w-12 rounded-full object-cover ring-2 ring-white dark:ring-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfflbAosQ5Mx7SV2s9znm91gVGrHmRubJ_MXw5Ef93mX6Dhhm1_C9ZcZxHIEgtx26VsjB1rOA1ej09BV6wWLPNp6z2iKMe8v4LmTR6KOnwhupcfKmQnQOGJIBQINibEl6e1qVzVuDfi0qC4wqNXGpQUFnsdvstAZbpacGWrkxFIcnpc1ESJ7svr8_jX5TroGhiBbk5WuLjaBvwwoblBCpHgZ6wlzKqEMqqeCnjL7mUl2UdUeRqiva9sRlxtwl7kTH7e9qfZ8Rtn1E" alt=""/>
+              <div class="flex-1">
+                <div class="flex items-start justify-between">
+                  <div><h4 class="font-semibold">Сара Дженкинс</h4><p class="text-xs text-slate-500">Старший консультант</p></div>
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full dark:bg-emerald-900/20 dark:text-emerald-400">98%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-primary/50 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-start gap-4">
+              <img class="h-12 w-12 rounded-full object-cover ring-2 ring-white dark:ring-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO9sXDUospf9AAiAmixtgHaAPHqCEan9tnzMyuF-LoaOvQFY8GlNX1myaGw1x1bvFZex4B_W-AJ-gXK8nCVkP2Owd2i7lXRUh0f6Kex25eZaCSKTRSyMyzdVtrfNnXLB5EsCpy1LCzj_X1DFYbuMD5L91Sh0qDZyYAVXzRLAusn7U3_P6nIPXJmoXpX2wjUcjsIuJLw1iZYrinxetITNEOu-YixzCp0nLtyp46lD1Jfqz9LRxa20OEzOBkB5YqmKPHjpf40VY7q-o" alt=""/>
+              <div class="flex-1">
+                <div class="flex items-start justify-between">
+                  <div><h4 class="font-semibold">Маркус Чен</h4><p class="text-xs text-slate-500">Ассоциированный партнер</p></div>
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full dark:bg-emerald-900/20 dark:text-emerald-400">94%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Страница 2: AI-СИМУЛЯТОР -->
+      <div id="page-simulation" class="page">
+        <!-- Заголовок симулятора -->
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold">AI-симулятор интервью</h2>
+          <p class="text-slate-500 dark:text-slate-400">Тренируйтесь на реальных сценариях</p>
+        </div>
+        <!-- Таймер и сценарий -->
+        <div class="bg-background-dark dark:bg-slate-900 rounded-xl p-5 mb-6 text-white" style="background: #101622;">
+          <div class="flex justify-center mb-4">
+            <div class="flex gap-3">
+              <div class="flex flex-col items-center"><div class="w-14 h-16 rounded-xl bg-surface-dark border border-white/10 flex items-center justify-center"><span class="text-2xl font-bold">00</span></div><span class="text-[10px] text-slate-400 mt-2">ЧАС</span></div>
+              <span class="text-slate-600 text-xl flex items-center">:</span>
+              <div class="flex flex-col items-center"><div class="w-14 h-16 rounded-xl bg-surface-dark border border-white/10 flex items-center justify-center"><span class="text-2xl font-bold">14</span></div><span class="text-[10px] text-slate-400 mt-2">МИН</span></div>
+              <span class="text-slate-600 text-xl flex items-center">:</span>
+              <div class="flex flex-col items-center"><div class="w-14 h-16 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center"><span class="text-2xl font-bold text-primary">59</span></div><span class="text-[10px] text-primary mt-2">СЕК</span></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <span class="material-symbols-outlined text-primary align-middle">lightbulb</span>
+            <span class="font-bold ml-2">Сценарий: Падение ритейла в 3 кв.</span>
+          </div>
+          <p class="text-sm text-slate-300">Клиент сообщает о снижении выручки на <span class="text-red-400 font-semibold">-15%</span>. Проанализируйте данные в Data Room и проведите интервью с вице-президентом по продажам.</p>
+        </div>
+        <!-- Вкладки переключения данных/интервью -->
+        <div class="flex p-1 bg-surface-dark rounded-xl border border-white/5 mb-5 max-w-md">
+          <button class="flex-1 py-2.5 rounded-lg text-sm font-medium bg-primary text-white">База данных</button>
+          <button class="flex-1 py-2.5 rounded-lg text-sm font-medium text-slate-400">Интервью <span class="ml-2 w-2 h-2 rounded-full bg-primary inline-block animate-ping"></span></button>
+        </div>
+        <!-- График и показатели -->
+        <div class="bg-surface-dark rounded-xl border border-white/5 p-4 mb-4">
+          <div class="flex justify-between items-center border-b border-white/5 pb-3">
+            <div><h3 class="font-bold text-white">Финансовые показатели за 3 кв.</h3><p class="text-xs text-slate-500">Обновлено: Сегодня</p></div>
+          </div>
+          <div class="h-32 w-full flex items-end gap-2 mt-4">
+            <div class="flex-1 flex flex-col items-center"><div class="w-full bg-slate-600/30 h-[70%]"></div><span class="text-xs text-slate-400">Июл</span></div>
+            <div class="flex-1 flex flex-col items-center"><div class="w-full bg-slate-600/30 h-[85%]"></div><span class="text-xs text-slate-400">Авг</span></div>
+            <div class="flex-1 flex flex-col items-center"><div class="w-full bg-primary h-[45%] relative"><span class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 text-[9px] font-bold text-white">-15%</span></div><span class="text-xs text-primary font-bold">Сен</span></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-surface-dark rounded-xl border border-white/5 p-4">
+            <div class="flex justify-between"><span class="text-xs text-slate-400">Рост г/г</span><span class="material-symbols-outlined text-slate-500">show_chart</span></div>
+            <span class="text-xl font-bold text-white">2.4%</span>
+            <div class="flex items-center gap-1 text-red-400 text-xs"><span class="material-symbols-outlined text-sm">trending_down</span>4.1% vs 2кв</div>
+          </div>
+          <div class="bg-surface-dark rounded-xl border border-white/5 p-4">
+            <div class="flex justify-between"><span class="text-xs text-slate-400">CAC</span><span class="material-symbols-outlined text-slate-500">payments</span></div>
+            <span class="text-xl font-bold text-white">$142</span>
+            <div class="flex items-center gap-1 text-emerald-400 text-xs"><span class="material-symbols-outlined text-sm">trending_up</span>Стабильно</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Страница 3: ПРОФИЛЬ КАНДИДАТА -->
+      <div id="page-profile" class="page">
+        <h2 class="text-2xl font-bold mb-6">Профиль кандидата</h2>
+        <div class="bg-white dark:bg-surface-dark rounded-xl shadow-sm p-6 border border-slate-200 dark:border-slate-800">
+          <div class="flex flex-col items-center md:flex-row md:items-start gap-6">
+            <div class="relative">
+              <div class="w-28 h-28 rounded-full bg-cover bg-center border-4 border-white dark:border-slate-700 shadow-md" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAw4ALnBg4iMjiNL6yl2EZhk5ac7o1Kx9h7-AaagqlzxwUaVHJt985bBOvs1IvGHt71OAXl7an0c5BpuQ92xtMn9UdmB26NLHbaUcT4Kflq85ktaoOxqKWefFJ9IU4qgioYyBXXYz57SW8NpJVJjjLHI29JJ_DIT55PkCKX9835xwQJhPB8XnwRXp9VVA4oAYwkSPVkARvskC_PJ5Gf7nGYcAaNe3WfmXhK7FgnF2ZcBlx3QfoeCSZYwZFnROuK0g8IaVSy-WcK55I');"></div>
+              <div class="absolute bottom-1 right-1 bg-green-500 w-5 h-5 rounded-full border-2 border-white dark:border-slate-800"></div>
+            </div>
+            <div class="flex-1 text-center md:text-left">
+              <h1 class="text-2xl font-bold">Иван Иванов</h1>
+              <p class="text-slate-500 dark:text-slate-400">Старший аналитик</p>
+              <div class="flex items-center justify-center md:justify-start gap-1 text-sm text-slate-500 mt-1">
+                <span class="material-symbols-outlined text-base">location_on</span> Москва, Россия
+              </div>
+              <div class="flex gap-2 mt-4 justify-center md:justify-start">
+                <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold">Резюме</button>
+                <button class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg"><span class="material-symbols-outlined text-primary">mail</span></button>
+                <button class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg"><span class="material-symbols-outlined text-primary">call</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Карта компетенций (упрощённая) -->
+          <div class="mt-8">
+            <h3 class="font-bold mb-4">Карта компетенций</h3>
+            <div class="relative w-full max-w-sm mx-auto aspect-square mb-6">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                <circle cx="50" cy="50" r="30" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                <circle cx="50" cy="50" r="20" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                <circle cx="50" cy="50" r="10" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                <line x1="10" y1="50" x2="90" y2="50" stroke="#e2e8f0" />
+                <line x1="50" y1="10" x2="50" y2="90" stroke="#e2e8f0" />
+                <polygon points="50,10 82,35 75,70 25,70 18,35" fill="rgba(19,91,236,0.2)" stroke="#135bec" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg"><span class="text-slate-500 text-xs">Soft Skills</span><p class="text-xl font-bold">8.9/10</p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg"><span class="text-slate-500 text-xs">Hard Skills</span><p class="text-xl font-bold">9.4/10</p></div>
+            </div>
+          </div>
+
+          <!-- Соответствие ролям -->
+          <div class="mt-8">
+            <h3 class="font-bold mb-4">Соответствие ролям</h3>
+            <div class="space-y-3">
+              <div><div class="flex justify-between"><span>Стратегический консультант</span><span class="text-primary font-bold">92%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="h-full bg-primary w-[92%] rounded-full"></div></div></div>
+              <div><div class="flex justify-between"><span>Менеджер проектов</span><span>85%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="h-full bg-primary/60 w-[85%] rounded-full"></div></div></div>
+              <div><div class="flex justify-between"><span>Аналитик данных</span><span class="text-slate-400">78%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full"><div class="h-full bg-slate-300 w-[78%] rounded-full"></div></div></div>
+            </div>
+          </div>
+          <!-- AI Рекомендация -->
+          <div class="mt-6 p-4 bg-primary-light/50 dark:bg-primary/10 rounded-xl border border-primary/20">
+            <span class="material-symbols-outlined text-primary align-middle">auto_awesome</span>
+            <span class="font-semibold ml-2">AI Рекомендация</span>
+            <p class="text-sm mt-2">Кандидат демонстрирует исключительные навыки структурного мышления и обучаемости. Рекомендуется для проектов с высокой неопределенностью.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Страница 4: АНАЛИТИКА (воронка) -->
+      <div id="page-analytics" class="page">
+        <!-- Заголовок внутри страницы -->
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold">Аналитика: Воронка</h2>
+          <p class="text-slate-500 dark:text-slate-400">Вакансия Senior Associate</p>
+        </div>
+        <!-- Сводная карточка -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700 mb-4">
+          <div class="flex justify-between items-start mb-2">
+            <p class="text-secondary text-sm font-medium">Всего кандидатов</p>
+            <div class="flex items-center gap-1 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded text-accent text-xs font-bold">
+              <span class="material-symbols-outlined text-sm">trending_down</span> 12%
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2 mb-4">
+            <h3 class="text-4xl font-bold text-slate-900 dark:text-white">152</h3>
+            <span class="text-secondary text-sm">за 30 дней</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2 mb-2 overflow-hidden">
+            <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+          </div>
+          <p class="text-xs text-secondary text-right">65% конверсия в скрининг</p>
+        </div>
+
+        <!-- Этапы воронки -->
+        <h3 class="text-lg font-bold mb-4 px-1">Этапы воронки</h3>
+        <div class="flex flex-col gap-3 mb-6">
+          <!-- Stage 1 -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+            <div class="absolute top-0 bottom-0 left-0 bg-primary/10 w-[100%] z-0 transition-all duration-500"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center text-primary shadow-sm">
+                  <span class="material-symbols-outlined text-lg">search</span>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">Поиск</p>
+                  <p class="text-xs text-secondary">Sourcing</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-slate-900 dark:text-white">152</p>
+                <p class="text-xs text-secondary">100%</p>
+              </div>
+            </div>
+          </div>
+          <!-- Stage 2 -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+            <div class="absolute top-0 bottom-0 left-0 bg-primary/10 w-[65%] z-0 transition-all duration-500"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center text-primary shadow-sm">
+                  <span class="material-symbols-outlined text-lg">smart_toy</span>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">AI Скрининг</p>
+                  <p class="text-xs text-secondary">AI Screening</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-slate-900 dark:text-white">98</p>
+                <p class="text-xs text-secondary">64.5%</p>
+              </div>
+            </div>
+          </div>
+          <!-- Stage 3 -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+            <div class="absolute top-0 bottom-0 left-0 bg-primary/10 w-[28%] z-0 transition-all duration-500"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center text-primary shadow-sm">
+                  <span class="material-symbols-outlined text-lg">assignment</span>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">Кейс-интервью</p>
+                  <p class="text-xs text-secondary">Case Interview</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-slate-900 dark:text-white">42</p>
+                <p class="text-xs text-secondary">27.6%</p>
+              </div>
+            </div>
+          </div>
+          <!-- Stage 4 -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+            <div class="absolute top-0 bottom-0 left-0 bg-green-50 dark:bg-green-900/20 w-[8%] z-0 transition-all duration-500"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center text-success shadow-sm">
+                  <span class="material-symbols-outlined text-lg">verified</span>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">Оффер</p>
+                  <p class="text-xs text-secondary">Final Offer</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-success">12</p>
+                <p class="text-xs text-secondary">7.9%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Эффективность каналов и D&I -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm col-span-2">
+            <div class="flex justify-between items-center mb-4">
+              <h4 class="font-bold text-sm">Эффективность каналов</h4>
+              <button class="text-primary text-xs font-semibold">Детали</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-600 dark:text-slate-400">LinkedIn</span><span class="font-bold">45%</span></div>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5"><div class="bg-blue-500 h-1.5 rounded-full" style="width: 45%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-600 dark:text-slate-400">Референсы</span><span class="font-bold">30%</span></div>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5"><div class="bg-purple-500 h-1.5 rounded-full" style="width: 30%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-600 dark:text-slate-400">Карьерный сайт</span><span class="font-bold">25%</span></div>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-1.5"><div class="bg-teal-500 h-1.5 rounded-full" style="width: 25%"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- D&I Donut -->
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm col-span-2">
+            <h4 class="font-bold text-sm mb-4">Diversity &amp; Inclusion</h4>
+            <div class="flex items-center justify-center gap-6">
+              <div class="relative w-24 h-24 flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                  <path class="text-slate-100 dark:text-slate-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+                  <path class="text-blue-500" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="60, 100" stroke-width="3.5"></path>
+                  <path class="text-pink-500" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="40, 100" stroke-dashoffset="-60" stroke-width="3.5"></path>
+                </svg>
+                <div class="absolute text-center">
+                  <span class="text-xs font-bold text-slate-500 block">Жен</span>
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">40%</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2 text-xs">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span><span class="text-slate-600 dark:text-slate-300">Мужчины (60%)</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pink-500"></span><span class="text-slate-600 dark:text-slate-300">Женщины (40%)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Insight Card -->
+        <div class="bg-gradient-to-br from-primary to-blue-600 rounded-xl p-4 text-white shadow-lg mb-8">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined bg-white/20 p-1.5 rounded-lg">lightbulb</span>
+            <div>
+              <h4 class="font-bold text-sm mb-1">AI Инсайт</h4>
+              <p class="text-xs text-blue-100 leading-relaxed">Обратите внимание на этап "Кейс-интервью". Падение конверсии на 15% выше нормы. Рекомендуется пересмотреть сложность задания.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- закрывается div.p-6 -->
+  </main> <!-- закрывается main -->
+
+  <!-- Кнопка переключения темы (демо) -->
+  <div class="fixed bottom-6 right-6 z-50">
+    <button onclick="document.documentElement.classList.toggle('dark')" class="bg-white dark:bg-slate-800 rounded-full p-3 shadow-lg">
+      🌓
+    </button>
+  </div>
+
+  <!-- Скрипт переключения страниц через меню (4 пункта) -->
+  <script>
+    (function() {
+      const pages = {
+        dashboard: document.getElementById('page-dashboard'),
+        simulation: document.getElementById('page-simulation'),
+        profile: document.getElementById('page-profile'),
+        analytics: document.getElementById('page-analytics')
+      };
+      const menuBtns = {
+        dashboard: document.getElementById('menu-dashboard'),
+        simulation: document.getElementById('menu-simulation'),
+        profile: document.getElementById('menu-profile'),
+        analytics: document.getElementById('menu-analytics')
+      };
+
+      function showPage(pageName) {
+        Object.values(pages).forEach(p => p.classList.remove('active'));
+        pages[pageName].classList.add('active');
+        Object.values(menuBtns).forEach(btn => btn.classList.remove('active'));
+        menuBtns[pageName].classList.add('active');
+      }
+
+      menuBtns.dashboard.addEventListener('click', (e) => { e.preventDefault(); showPage('dashboard'); });
+      menuBtns.simulation.addEventListener('click', (e) => { e.preventDefault(); showPage('simulation'); });
+      menuBtns.profile.addEventListener('click', (e) => { e.preventDefault(); showPage('profile'); });
+      menuBtns.analytics.addEventListener('click', (e) => { e.preventDefault(); showPage('analytics'); });
+    })();
+  </script>
+</body>
+</html>
