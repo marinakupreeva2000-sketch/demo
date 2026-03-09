@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет рекрутера</title>
+  <!-- Tailwind + плагины -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Material Symbols & Inter font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#135bec',
+            'primary-dark': '#0d42b0',
+            'primary-light': '#ebf1fe',
+            'background-light': '#f6f6f8',
+            'background-dark': '#101622',
+            'surface-light': '#ffffff',
+            'surface-dark': '#1a2230',
+            'text-main': '#0d121b',
+            'text-secondary': '#4c669a',
+            // Добавлено из других экранов
+            secondary: '#4c669a',
+            accent: '#e73908',
+            success: '#10b981',
+            // Для страницы вакансий
+            'dark-surface': '#1e1a34',
+            'dark-bg': '#131022',
+          },
+          fontFamily: {
+            display: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            DEFAULT: '0.25rem',
+            lg: '0.5rem',
+            xl: '0.75rem',
+            '2xl': '1rem',
+            '3xl': '1.5rem',
+            full: '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { min-height: 100dvh; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .menu-item.active { background-color: rgba(19, 91, 236, 0.1); color: #135bec; }
+    .dark .menu-item.active { background-color: rgba(19, 91, 236, 0.2); color: #60a5fa; }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased flex h-screen overflow-hidden">
+  <!-- Левое меню (сайдбар) -->
+  <aside class="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary text-2xl">work</span>
+        <span class="font-bold text-lg tracking-tight">Рекрутер Pro</span>
+      </div>
+    </div>
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">А</div>
+        <div>
+          <p class="text-sm font-semibold">Анна Соколова</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Старший рекрутер</p>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <button id="menu-dashboard" class="menu-item active w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm font-medium">Главная</span>
+      </button>
+      <button id="menu-simulation" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span class="text-sm font-medium">AI-симулятор</span>
+      </button>
+      <button id="menu-profile" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">person</span>
+        <span class="text-sm font-medium">Профиль кандидата</span>
+      </button>
+      <button id="menu-analytics" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span class="text-sm font-medium">Аналитика</span>
+      </button>
+      <!-- НОВЫЙ ПУНКТ: Вакансии (очередь заявок) -->
+      <button id="menu-jobs" class="menu-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">work</span>
+        <span class="text-sm font-medium">Вакансии</span>
+      </button>
+      <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-sm font-medium">Настройки</span>
+      </button>
+    </nav>
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <span class="material-symbols-outlined text-lg">notifications</span>
+        <span class="flex-1">Уведомления</span>
+        <span class="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Основной контент (справа) -->
+  <main class="flex-1 overflow-y-auto bg-background-light dark:bg-background-dark">
+    <!-- Верхняя панель с поиском и действиями -->
+    <div class="sticky top-0 z-10 bg-white/80 dark:bg-slate-900/80 px-6 py-3 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-4 w-full max-w-md">
+        <span class="material-symbols-outlined text-slate-400">search</span>
+        <input type="text" placeholder="Поиск кандидатов, вакансий..." class="w-full bg-transparent border-0 focus:outline-none text-sm placeholder-slate-400" />
+      </div>
+      <div class="flex items-center gap-4">
+        <button class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 relative">
+          <span class="material-symbols-outlined">chat</span>
+        </button>
+        <button class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 relative">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">А</div>
+      </div>
+    </div>
+
+    <!-- Контейнер для переключаемых страниц -->
+    <div class="p-6">
+      <!-- Страница 1: ДАШБОРД (сокращён) -->
+      <div id="page-dashboard" class="page active">
+        <div class="mb-6"><h2 class="text-2xl font-bold">С возвращением, Анна!</h2><p class="text-slate-500 dark:text-slate-400">Вот что происходит с вашими подборами сегодня.</p></div>
+        <!-- ... (метрики и воронка) ... -->
+      </div>
+
+      <!-- Страница 2: AI-СИМУЛЯТОР (сокращён) -->
+      <div id="page-simulation" class="page">
+        <div class="mb-6"><h2 class="text-2xl font-bold">AI-симулятор интервью</h2><p class="text-slate-500 dark:text-slate-400">Тренируйтесь на реальных сценариях</p></div>
+        <!-- ... -->
+      </div>
+
+      <!-- Страница 3: ПРОФИЛЬ КАНДИДАТА (сокращён) -->
+      <div id="page-profile" class="page">
+        <h2 class="text-2xl font-bold mb-6">Профиль кандидата</h2>
+        <!-- ... -->
+      </div>
+
+      <!-- Страница 4: АНАЛИТИКА (сокращён) -->
+      <div id="page-analytics" class="page">
+        <div class="mb-6"><h2 class="text-2xl font-bold">Аналитика: Воронка</h2><p class="text-slate-500 dark:text-slate-400">Вакансия Senior Associate</p></div>
+        <!-- ... -->
+      </div>
+
+      <!-- НОВАЯ СТРАНИЦА 5: ВАКАНСИИ (ОЧЕРЕДЬ ЗАЯВОК) -->
+      <div id="page-jobs" class="page">
+        <!-- Верхняя часть с заголовком вакансии -->
+        <div class="mb-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 py-1 rounded-full">Вакансия</span>
+            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Старший консультант</span>
+          </div>
+          <h2 class="text-2xl font-bold">Очередь заявок</h2>
+          <p class="text-slate-500 dark:text-slate-400">Управляйте входящими откликами</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="flex gap-3 mb-4 overflow-x-auto no-scrollbar">
+          <div class="flex min-w-[160px] flex-1 flex-col gap-1 rounded-xl p-4 bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm">
+            <div class="flex justify-between items-start">
+              <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Всего</p>
+              <span class="material-symbols-outlined text-primary text-xl">folder_open</span>
+            </div>
+            <p class="text-slate-900 dark:text-white text-2xl font-bold leading-tight mt-1">2,450</p>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="material-symbols-outlined text-emerald-500 text-sm">trending_up</span>
+              <p class="text-emerald-500 text-xs font-medium leading-normal">+120 сегодня</p>
+            </div>
+          </div>
+          <div class="flex min-w-[160px] flex-1 flex-col gap-1 rounded-xl p-4 bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm">
+            <div class="flex justify-between items-start">
+              <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Авто-отказ</p>
+              <span class="material-symbols-outlined text-rose-500 text-xl">smart_toy</span>
+            </div>
+            <p class="text-slate-900 dark:text-white text-2xl font-bold leading-tight mt-1">1,800</p>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="material-symbols-outlined text-rose-500 text-sm">trending_up</span>
+              <p class="text-rose-500 text-xs font-medium leading-normal">+55 (AI)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter/Sort Bar -->
+        <div class="flex items-center gap-2 mb-4 overflow-x-auto no-scrollbar">
+          <button class="whitespace-nowrap flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-white text-sm font-medium">
+            <span class="material-symbols-outlined text-[18px]">filter_list</span>
+            Все заявки
+          </button>
+          <button class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-sm font-medium border border-transparent hover:border-primary/50 transition-colors">
+            High Match
+          </button>
+          <button class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-sm font-medium border border-transparent hover:border-primary/50 transition-colors">
+            Скрытый потенциал
+          </button>
+        </div>
+
+        <!-- Candidates List -->
+        <div class="flex flex-col gap-3 pb-24">
+          <!-- Card 1 (High Match) -->
+          <div class="flex flex-col rounded-xl bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
+            <div class="p-4 flex gap-3">
+              <div class="relative shrink-0">
+                <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDc5SW9AbVFIkxm6qnKJy6qB7xujIAS1Puki6i8MwochNOuRegCSfbJFd8j4uWKH57yCWZbDLisQE2ebXJnlSA_dFu4S5aAniGbYC0R7GUo084y4_KaKGfn09hikSHVpkT1bKIrIIVrAe8xWxasyPIoKok8WgQw2sZTuCjGWEjY_qiAtZ9Q032aR1e20ISmoCHMnDuBQuIEtjdG9pD0zJJ5xtKLJ9yJK0Sqiy2X0jM4eD9zNnOMjqdu-HkgY1Gg-z41WaDFAJl9U8M");'></div>
+                <div class="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full border-2 border-white dark:border-[#1e1a34] p-0.5">
+                  <span class="material-symbols-outlined text-white text-[10px] block font-bold">star</span>
+                </div>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <div class="flex justify-between items-start">
+                  <h3 class="text-slate-900 dark:text-white text-base font-bold truncate">Алексей Смирнов</h3>
+                  <span class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border border-emerald-500/20">High Match</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs mt-1">
+                  <span class="material-symbols-outlined text-[14px]">school</span>
+                  <span class="truncate">МГУ им. Ломоносова</span>
+                  <span class="material-symbols-outlined text-[14px] text-amber-400">verified</span>
+                </div>
+                <div class="mt-2 flex items-start gap-1.5 p-2 bg-slate-50 dark:bg-white/5 rounded-lg border border-slate-100 dark:border-white/5">
+                  <span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">psychology</span>
+                  <div>
+                    <p class="text-[10px] uppercase text-primary font-bold tracking-wider mb-0.5">Скрытый потенциал</p>
+                    <p class="text-slate-600 dark:text-slate-300 text-xs leading-tight">Сильное лидерство в NGO проектах, опыт управления командой 10+ человек.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="grid grid-cols-3 border-t border-slate-100 dark:border-white/10">
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-rose-500">cancel</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-rose-500 uppercase tracking-wide">Отклонить</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 border-x border-slate-100 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-amber-500">pause_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-amber-500 uppercase tracking-wide">В резерв</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors group bg-emerald-50/50 dark:bg-emerald-500/5">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-500">check_circle</span>
+                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-wide">Одобрить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2 (Mid Match) -->
+          <div class="flex flex-col rounded-xl bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden opacity-90">
+            <div class="p-4 flex gap-3">
+              <div class="relative shrink-0">
+                <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAY-5ufyN7Ek5YsvHZ44qL47mcaqxpLcBah69XojoY_sn9a7AqnnXR7A0Z-W10pbK6_9XxO1HGFN4THaP0p2DYLWn0vBW5GN6XlWEFSsRJKoj_EFaYeJDWZYbDi-6SKxpj7KonJWOWskGlrYalJkbc3fv4KmQ3WAcOrj-JEKplf7xtZs_B7nZ_p-49g4m1Gug2XbXfShc9_sdpEA2lL-jonKvZLzO2e64EWPKZBU6peh9jPVCPLHgZPVIPr9NjkeCkMbLBIs71iA6M");'></div>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <div class="flex justify-between items-start">
+                  <h3 class="text-slate-900 dark:text-white text-base font-bold truncate">Мария Иванова</h3>
+                  <span class="bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border border-amber-500/20">Mid Match</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs mt-1">
+                  <span class="material-symbols-outlined text-[14px]">school</span>
+                  <span class="truncate">СПбГУ</span>
+                </div>
+                <div class="mt-2 flex items-start gap-1.5 p-2 bg-slate-50 dark:bg-white/5 rounded-lg border border-slate-100 dark:border-white/5">
+                  <span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">lightbulb</span>
+                  <div>
+                    <p class="text-[10px] uppercase text-primary font-bold tracking-wider mb-0.5">Soft Skills</p>
+                    <p class="text-slate-600 dark:text-slate-300 text-xs leading-tight">Высокая эмпатия, опыт волонтерства 3 года.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="grid grid-cols-3 border-t border-slate-100 dark:border-white/10">
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-rose-500">cancel</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-rose-500 uppercase tracking-wide">Отклонить</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 border-x border-slate-100 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-amber-500">pause_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-amber-500 uppercase tracking-wide">В резерв</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-500">check_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 uppercase tracking-wide">Одобрить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 3 (Low Match) -->
+          <div class="flex flex-col rounded-xl bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
+            <div class="p-4 flex gap-3">
+              <div class="relative shrink-0">
+                <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDrLNXgi54rqJ1G5JKRAdWI77CkQ3MyUccFbAwMLyCT4XMgepy4Xqa1EatF9pN1Bz4l_C-LLZxRYKSft99Faerwnu95W6k7eph_qkYmY7ZYXlnj92LZADzg321OV1MO6LxjuEAENFWSHfNmx5U3lf3QrbQ7jCDcGpvUyO4MscUhBjU-zg2Udyr7PucVWtblwS2-WR2jVxCJved6W2Gvh5brDcw1Oma3QJGVnRfcdbNgVWyntFxppTSt6l6zursnDcZzJmDBJ-1BgBA");'></div>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <div class="flex justify-between items-start">
+                  <h3 class="text-slate-900 dark:text-white text-base font-bold truncate">Дмитрий Волков</h3>
+                  <span class="bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border border-rose-500/20">Low Match</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs mt-1">
+                  <span class="material-symbols-outlined text-[14px]">school</span>
+                  <span class="truncate">ВШЭ</span>
+                  <span class="material-symbols-outlined text-[14px] text-amber-400">verified</span>
+                </div>
+                <div class="mt-2 flex items-start gap-1.5 p-2 bg-slate-50 dark:bg-white/5 rounded-lg border border-slate-100 dark:border-white/5">
+                  <span class="material-symbols-outlined text-slate-400 text-[16px] shrink-0 mt-0.5">analytics</span>
+                  <div>
+                    <p class="text-[10px] uppercase text-slate-500 dark:text-slate-400 font-bold tracking-wider mb-0.5">Недостаток опыта</p>
+                    <p class="text-slate-600 dark:text-slate-300 text-xs leading-tight">Меньше требуемых 2 лет в аналитике. Рекомендуется отказ.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="grid grid-cols-3 border-t border-slate-100 dark:border-white/10">
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors group bg-rose-50/50 dark:bg-rose-500/5">
+                <span class="material-symbols-outlined text-rose-600 dark:text-rose-500">cancel</span>
+                <span class="text-[10px] font-bold text-rose-600 dark:text-rose-500 uppercase tracking-wide">Отклонить</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 border-x border-slate-100 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-amber-500">pause_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-amber-500 uppercase tracking-wide">В резерв</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-emerald-500">check_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-emerald-500 uppercase tracking-wide">Одобрить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 4 (High Match) -->
+          <div class="flex flex-col rounded-xl bg-white dark:bg-[#1e1a34] border border-slate-200 dark:border-white/5 shadow-sm overflow-hidden">
+            <div class="p-4 flex gap-3">
+              <div class="relative shrink-0">
+                <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDFuSF5blcDIOHScnTckNHa0X3xhzsKIGlxySfD1SjvdkSTR946lnjToQcQhkg3MKPclb-SfcCCzNJ9Pk-BhPljf2uVb7BdD-X_sQmo-wyMSO4-aUkFXmzY9XwZAYnSrViO2R3LRwHKzFIKdIzsDyT5A46LFGiyeNlEUGP708mc9kc7MDb4PhEK7KXS7M809Ex8DBrf7cSOXbG70Bt8jbvkUR-QZ9mF1YYPwu6yGm0ynU5qJnzepGKoCscHNeUKgbLZemU_1toMAf8");'></div>
+                <div class="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full border-2 border-white dark:border-[#1e1a34] p-0.5">
+                  <span class="material-symbols-outlined text-white text-[10px] block font-bold">star</span>
+                </div>
+              </div>
+              <div class="flex flex-col flex-1 min-w-0">
+                <div class="flex justify-between items-start">
+                  <h3 class="text-slate-900 dark:text-white text-base font-bold truncate">Елена Соколова</h3>
+                  <span class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border border-emerald-500/20">High Match</span>
+                </div>
+                <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs mt-1">
+                  <span class="material-symbols-outlined text-[14px]">school</span>
+                  <span class="truncate">МГТУ им. Баумана</span>
+                  <span class="material-symbols-outlined text-[14px] text-amber-400">verified</span>
+                </div>
+                <div class="mt-2 flex items-start gap-1.5 p-2 bg-slate-50 dark:bg-white/5 rounded-lg border border-slate-100 dark:border-white/5">
+                  <span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">auto_awesome</span>
+                  <div>
+                    <p class="text-[10px] uppercase text-primary font-bold tracking-wider mb-0.5">Скрытый потенциал</p>
+                    <p class="text-slate-600 dark:text-slate-300 text-xs leading-tight">Победитель олимпиад по программированию.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="grid grid-cols-3 border-t border-slate-100 dark:border-white/10">
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-rose-500">cancel</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-rose-500 uppercase tracking-wide">Отклонить</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 border-x border-slate-100 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors group">
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-amber-500">pause_circle</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-amber-500 uppercase tracking-wide">В резерв</span>
+              </button>
+              <button class="flex flex-col items-center justify-center gap-1 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors group bg-emerald-50/50 dark:bg-emerald-500/5">
+                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-500">check_circle</span>
+                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-wide">Одобрить</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Actions Sticky Bottom Bar -->
+        <div class="fixed bottom-0 left-64 right-0 bg-white dark:bg-[#131022] border-t border-slate-200 dark:border-white/10 p-4 pb-6 flex items-center justify-between shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-40" style="left: 16rem;">
+          <div class="flex items-center gap-2">
+            <input class="w-5 h-5 rounded border-slate-300 dark:border-white/30 text-primary focus:ring-primary dark:bg-white/5" type="checkbox" />
+            <span class="text-sm font-medium text-slate-900 dark:text-white">Выбрано: 0</span>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-4 py-2 rounded-lg border border-slate-300 dark:border-white/20 text-slate-700 dark:text-white text-sm font-bold flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-white/5">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+              <span>Сбросить</span>
+            </button>
+            <button class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold flex items-center gap-2 hover:bg-primary/90 shadow-lg shadow-primary/25">
+              <span>Действия</span>
+              <span class="material-symbols-outlined text-[18px]">expand_less</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div> <!-- закрывается div.p-6 -->
+  </main> <!-- закрывается main -->
+
+  <!-- Кнопка переключения темы (демо) -->
+  <div class="fixed bottom-6 right-6 z-50">
+    <button onclick="document.documentElement.classList.toggle('dark')" class="bg-white dark:bg-slate-800 rounded-full p-3 shadow-lg">
+      🌓
+    </button>
+  </div>
+
+  <!-- Скрипт переключения страниц через меню (5 пунктов) -->
+  <script>
+    (function() {
+      const pages = {
+        dashboard: document.getElementById('page-dashboard'),
+        simulation: document.getElementById('page-simulation'),
+        profile: document.getElementById('page-profile'),
+        analytics: document.getElementById('page-analytics'),
+        jobs: document.getElementById('page-jobs')
+      };
+      const menuBtns = {
+        dashboard: document.getElementById('menu-dashboard'),
+        simulation: document.getElementById('menu-simulation'),
+        profile: document.getElementById('menu-profile'),
+        analytics: document.getElementById('menu-analytics'),
+        jobs: document.getElementById('menu-jobs')
+      };
+
+      function showPage(pageName) {
+        Object.values(pages).forEach(p => p.classList.remove('active'));
+        pages[pageName].classList.add('active');
+        Object.values(menuBtns).forEach(btn => btn.classList.remove('active'));
+        menuBtns[pageName].classList.add('active');
+      }
+
+      menuBtns.dashboard.addEventListener('click', (e) => { e.preventDefault(); showPage('dashboard'); });
+      menuBtns.simulation.addEventListener('click', (e) => { e.preventDefault(); showPage('simulation'); });
+      menuBtns.profile.addEventListener('click', (e) => { e.preventDefault(); showPage('profile'); });
+      menuBtns.analytics.addEventListener('click', (e) => { e.preventDefault(); showPage('analytics'); });
+      menuBtns.jobs.addEventListener('click', (e) => { e.preventDefault(); showPage('jobs'); });
+    })();
+  </script>
+</body>
+</html>
